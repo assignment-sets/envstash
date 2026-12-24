@@ -1,53 +1,85 @@
-# 🔐 Secrets Manager
+# 🔐 EnvStash
 
 A secure, zero-knowledge CLI tool to encrypt and synchronize repository-specific environment (`.env`) files to an AWS S3 bucket.
 
-Secrets Manager performs all cryptographic operations **locally** on your machine. S3 is used purely as a secure storage engine for the encrypted ciphertext. No passwords or plaintext secrets ever leave your computer.
+EnvStash performs all cryptographic operations **locally** on your machine. S3 is used purely as a secure storage engine for the encrypted ciphertext. No passwords or plaintext secrets ever leave your computer.
 
 ---
 
-## 📋 Prerequisites
+## 📦 Installation
 
-- **Python 3**: You **must** have Python 3 installed on your system.
-- _Note_: The installation script will automatically check for and try to configure standard dependencies like **Git** and **pipx** for you.
-
----
-
-## 🚀 Quick Setup (For Users)
-
-If you just want to install and use the Secrets Manager CLI:
-
-1. Run the cross-platform automated installer script:
-
-   ```bash
-   python3 -c "$(curl -fsSL https://raw.githubusercontent.com/assignment-sets/secretMan/master/scripts/install.py)"
-   ```
-
-   _(Alternatively, clone this repository and run `python3 scripts/install.py`)_.
-
-2. The installer will:
-   - Setup standard dependencies (like `pipx`).
-   - Clone the tool repository into your global settings directory (`~/.secrets-manager/repo`).
-   - Register the CLI commands globally.
-   - Interactively prompt you for S3 keys and automatically create the global configuration file (`~/.secrets-manager/.env`).
-
-Once installed, you can run S3 secrets sync commands (`suenv`, `sfenv`, `sdenv`) from any repository folder.
-
-### 🗑️ Teardown / Uninstallation
-
-To cleanly remove Secrets Manager, global CLI registrations, and the S3 credentials configuration folder, run:
+### Via `uv` (Recommended)
 
 ```bash
-python3 -c "$(curl -fsSL https://raw.githubusercontent.com/assignment-sets/secretMan/master/scripts/uninstall.py)"
+uv tool install envstash
 ```
 
-_(Alternatively, run `python3 scripts/uninstall.py` from a cloned directory)_
+Or run commands directly without installing globally:
+
+```bash
+uvx envstash init
+uvx envstash upload
+uvx envstash fetch
+uvx envstash delete
+```
+
+### Via `pipx`
+
+```bash
+pipx install envstash
+```
+
+### Via `pip`
+
+```bash
+pip install envstash
+```
+
+Once installed, run `envstash init`, `envstash upload`, `envstash fetch`, and `envstash delete` from any repository folder (or `envstash --help` / `envstash --version`).
 
 ---
 
-## 🛠️ Developer Setup (For Contributors)
+## ⚙️ Configuration
 
-If you are a developer looking to clone the project, run tests, or contribute:
+Run `envstash init` to interactively configure your AWS S3 credentials and create `~/.envstash/config.toml`:
+
+```bash
+envstash init
+```
+
+Pass `-f` or `--force` to overwrite an existing `~/.envstash/config.toml` without prompting:
+
+```bash
+envstash init --force
+```
+
+### Manual Configuration (Fallback)
+
+Alternatively, create `~/.envstash/config.toml` manually (or export the uppercase keys in your shell / local `.env`):
+
+```toml
+aws_access_key = "your_aws_access_key"
+aws_secret_access_key = "your_aws_secret_access_key"
+aws_default_region = "your_aws_region_here"
+aws_s3_bucket_name = "your_s3_bucket_name_here"
+fernet_salt = "your_legacy_salt_here"
+```
+
+*(Optional: `FERNET_SALT` is only needed as a fallback for decrypting legacy objects without salt metadata.)*
+
+### Uninstalling
+
+Remove your local configuration directory (`~/.envstash/`) and see the exact command to uninstall the package:
+
+```bash
+envstash uninstall
+```
+
+Pass `-y` or `--yes` to skip the confirmation prompt.
+
+---
+
+## 🛠️ Developer Setup
 
 1. Clone the repository:
 
@@ -62,19 +94,19 @@ If you are a developer looking to clone the project, run tests, or contribute:
    cp .env.example .env
    ```
 
-   _(Fill out the S3 access credentials and bucket settings inside `.env`)_.
+   *(Fill out the S3 access credentials and bucket settings inside `.env`.)*
 
-3. Install the package globally in editable mode:
+3. Install in editable mode:
+
    ```bash
-   pipx install --editable --force .
+   uv tool install --editable --force .
+   # or: pipx install --editable --force .
    ```
 
 ---
 
 ## 📂 Deep-Dive Documentation
 
-For more specialized details, please refer to:
-
-- **[Architecture & System Overview](AGENT.md)**: Conceptual guide covering folder structures, scope, and the configuration resolution hierarchy.
-- **[CLI Reference Guide](docs/cli-guide.md)**: Exhaustive manual for CLI commands, safety flags, and overwrite protection.
-- **[Authentication & Encryption Deep-Dive](docs/auth-and-encryption.md)**: Mathematical and cryptographic details of the key derivation (PBKDF2), symmetric encryption (Fernet), and Mermaid sequence diagrams.
+- **[Architecture & System Overview](https://github.com/assignment-sets/secretMan/blob/master/AGENT.md)**: Conceptual guide covering folder structures, scope, and configuration resolution hierarchy.
+- **[CLI Reference Guide](https://github.com/assignment-sets/secretMan/blob/master/docs/cli-guide.md)**: Full manual for `envstash init`, `upload`, `fetch`, `delete`, `uninstall`, safety flags, and overwrite protection.
+- **[Authentication & Encryption Deep-Dive](https://github.com/assignment-sets/secretMan/blob/master/docs/auth-and-encryption.md)**: Key derivation (PBKDF2), symmetric encryption (Fernet), and Mermaid sequence diagrams.

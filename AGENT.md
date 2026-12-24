@@ -1,6 +1,6 @@
-# 🔐 Secrets Manager Architecture
+# 🔐 EnvStash Architecture
 
-Welcome to **Secrets Manager**. This project is a secure CLI tool designed to encrypt, upload, fetch, and delete repository-specific environment (`.env`) files using an AWS S3 bucket.
+Welcome to **EnvStash**. This project is a secure CLI tool designed to encrypt, upload, fetch, and delete repository-specific environment (`.env`) files using an AWS S3 bucket.
 
 This document serves as the high-level portal to help you understand the project scope, codebase directory structure, system architecture, and onboarding steps.
 
@@ -29,7 +29,7 @@ graph TB
     classDef storage fill:#92400e,stroke:#b45309,stroke-width:2px,color:#fff;
 
     %% Nodes
-    C[Secrets Manager CLI]:::primary
+    C[EnvStash CLI]:::primary
     G[Git Repo Config]:::primary
     L[".env File (Local)"]:::primary
     S3[AWS S3 Bucket]:::storage
@@ -46,19 +46,20 @@ graph TB
 
 ```text
 secretMan/
-├── pyproject.toml              # Project dependencies & CLI entrypoints configuration
+├── pyproject.toml              # Project dependencies & CLI entrypoint configuration
 ├── uv.lock                     # Lockfile for reproducible environment setup
 ├── AGENT.md                    # This onboarding guide
-├── scripts/
-│   ├── install.py              # Cross-platform installation and S3 config setup 
-│   └── uninstall.py            # Clean uninstallation and config removal script
 ├── src/
-│   └── secrets_manager/
+│   └── envstash/
 │       ├── __init__.py
+│       ├── __main__.py         # 'python -m envstash' entrypoint
 │       ├── cli/
-│       │   ├── upload.py       # 'suenv' entrypoint: local file encryption & upload
-│       │   ├── fetch.py        # 'sfenv' entrypoint: S3 download & local decryption
-│       │   └── delete.py       # 'sdenv' entrypoint: local verification & S3 deletion
+│       │   ├── main.py         # Unified 'envstash' CLI dispatcher (--help, --version, subcommands)
+│       │   ├── init.py         # 'envstash init' subcommand: interactive ~/.envstash/config.toml setup
+│       │   ├── upload.py       # 'envstash upload' subcommand: local file encryption & upload
+│       │   ├── fetch.py        # 'envstash fetch' subcommand: S3 download & local decryption
+│       │   ├── delete.py       # 'envstash delete' subcommand: local verification & S3 deletion
+│       │   └── uninstall.py    # 'envstash uninstall' subcommand: config removal & uninstall instructions
 │       └── utils/
 │           ├── aws_client.py   # Boto3 client initialization & S3 bucket helper
 │           └── helpers.py      # Git URL parsing, hash generation, password prompts, and KDF
@@ -71,22 +72,24 @@ secretMan/
 
 ## 🔑 Onboarding & Setup
 
-You can set up the tool automatically using the provided installation script, or manually.
+Install the `envstash` CLI globally, then initialize your configuration.
 
-### 1. Automatic Setup (Recommended)
+### 1. Install & Initialize (Recommended)
 
-Run the cross-platform setup script to check dependencies, globally install the CLI tool, and interactively configure S3 keys:
+Install the package (e.g., via `uv tool install envstash`, `pipx install envstash`, or `uv tool install --editable --force .` for local development), then run the interactive setup command to create `~/.envstash/config.toml`:
 
 ```bash
-python scripts/install.py
+envstash init
 ```
+
+Pass `-f` or `--force` to overwrite an existing `~/.envstash/config.toml`.
 
 ### 2. Manual Setup
 
 If you prefer to configure manually:
 
-1. Register CLI tools globally: `pipx install .`
-2. Create the configuration directory at `~/.secrets-manager/`.
+1. Register the CLI globally: `uv tool install .` or `pipx install .`
+2. Create the configuration directory at `~/.envstash/`.
 3. Create a `.env` file inside it containing the following keys (or configure them as local project fallback `.env` keys):
    - `AWS_ACCESS_KEY` & `AWS_SECRET_ACCESS_KEY`: Credentials for AWS S3 access.
    - `AWS_DEFAULT_REGION`: S3 bucket region.
@@ -95,17 +98,19 @@ If you prefer to configure manually:
 
 ### 🗑️ Teardown / Uninstallation
 
-To cleanly remove all global CLI packages and wipe your local `~/.secrets-manager/` folder:
+To remove your local `~/.envstash/` folder and print the exact package-removal command for your install method:
 
 ```bash
-python scripts/uninstall.py
+envstash uninstall
 ```
+
+Pass `-y` or `--yes` to skip the confirmation prompt.
 
 ---
 
 ## ⚙️ Configuration Resolution Hierarchy
 
-When executing commands, the Secrets Manager CLI resolves its S3 storage credentials and keys from three potential sources. To prevent mixing environment contexts, the priority is strictly resolved in the following order:
+When executing commands, the EnvStash CLI resolves its S3 storage credentials and keys from three potential sources. To prevent mixing environment contexts, the priority is strictly resolved in the following order:
 
 ```mermaid
 graph TD
@@ -116,7 +121,7 @@ graph TD
 1.  **Active Shell Environment Variables (Priority 1 - Highest)**:
     *   Standard shell-exported keys (like `AWS_ACCESS_KEY` or `AWS_S3_BUCKET_NAME`) take absolute precedence. This allows direct integration with global AWS profiles and variables set in your `~/.bashrc` / `~/.zshrc`.
 2.  **Global Configuration File (Priority 2 - Medium)**:
-    *   Stored in `~/.secrets-manager/.env`. If shell variables are not present, keys are retrieved from here. This allows global CLI access without duplicating keys in project directories.
+    *   Stored in `~/.envstash/config.toml`. If shell variables are not present, keys are retrieved from here. This allows global CLI access without duplicating keys in project directories.
 3.  **Local Project File (Priority 3 - Lowest)**:
     *   Stored in `.env` in the current working directory. Used as a fallback if the global config file is missing.
 
