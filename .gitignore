@@ -20,8 +20,11 @@ ENV/
 
 # Configuration & Local Secrets
 .env
-.secrets-manager/
+.envstash/
 
 # System-specific junk
 .DS_Store
 Thumbs.db
+
+# Local scratch / notes
+.temp/
