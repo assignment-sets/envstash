@@ -15,7 +15,7 @@ The project solves the problem of sharing sensitive `.env` files across distribu
 1.  **Zero-Knowledge Remote Storage**: No master passwords, password hashes, or plaintext secrets ever leave the local machine. S3 stores only encrypted ciphertext.
 2.  **Symmetric Cryptography**: Files are encrypted locally using Fernet (AES-128 in CBC mode + HMAC-SHA256).
 3.  **Dynamic Key Derivation**: Keys are derived locally from user-supplied passwords and random 16-byte salts using PBKDF2 (SHA-256, 480,000 iterations).
-4.  **Generalized Repo Mapping**: S3 objects are keyed by the SHA-1 hash of the normalized Git repository path (`owner/repo`), enabling developers using different transport protocols (HTTPS, SSH, custom configs) to access the same shared secrets.
+4.  **Generalized Repo Mapping**: S3 objects are keyed by the SHA-1 hash of the lowercased normalized Git repository path (`host/full/path`), enabling developers using different transport protocols (HTTPS, SSH, custom configs) to access the same shared secrets while avoiding cross-host and nested-group collisions (with legacy `owner/repo` fallback on `fetch`/`delete`).
 
 ---
 
@@ -35,7 +35,7 @@ graph TB
     S3[AWS S3 Bucket]:::storage
 
     %% Links
-    C -->|1. Extract 'owner/repo'| G
+    C -->|1. Normalize 'host/full/path'| G
     C -->|2. Encrypt/Decrypt Locally| L
     C -->|3. Upload/Download/Delete Ciphertext| S3
 ```
