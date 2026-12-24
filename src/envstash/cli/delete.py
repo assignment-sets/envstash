@@ -1,32 +1,17 @@
-# src/secrets_manager/cli/delete.py
-import argparse
+# src/envstash/cli/delete.py
 import base64
-import sys
+from botocore.exceptions import ClientError
 from cryptography.fernet import InvalidToken
-from secrets_manager.utils.aws_client import get_s3_client, get_bucket_name
-from secrets_manager.utils.helpers import (
+from envstash.utils.aws_client import get_s3_client, get_bucket_name
+from envstash.utils.helpers import (
     get_repo_url,
-    hash_repo_url,
+    s3_key_candidates,
     get_password,
     get_fernet,
 )
 
 
-def delete_env():
-    parser = argparse.ArgumentParser(
-        description="Verify master password and delete environment secrets from S3."
-    )
-    parser.add_argument(
-        "-r", "--repo",
-        help="Git repository URL (default: auto-detected from local git remote)"
-    )
-    parser.add_argument(
-        "-y", "--yes",
-        action="store_true",
-        help="Skip confirmation prompt before deleting"
-    )
-    args = parser.parse_args()
-
+def delete_env(args):
     # Resolve repository URL
     repo_url = args.repo
     if not repo_url:
@@ -44,12 +29,32 @@ def delete_env():
             print("❌ Delete aborted.")
             return
 
-    key = hash_repo_url(repo_url)
     try:
         s3 = get_s3_client()
         bucket = get_bucket_name()
-        # 1. Download the encrypted payload from S3
-        response = s3.get_object(Bucket=bucket, Key=key)
+
+        # 1. Download the encrypted payload from S3 (checking primary then legacy key)
+        response = None
+        key = None
+        is_legacy = False
+        for candidate_key, candidate_is_legacy in s3_key_candidates(repo_url):
+            try:
+                response = s3.get_object(Bucket=bucket, Key=candidate_key)
+                key = candidate_key
+                is_legacy = candidate_is_legacy
+                break
+            except ClientError as e:
+                if e.response.get("Error", {}).get("Code") in ("NoSuchKey", "404"):
+                    continue
+                raise
+
+        if response is None:
+            print(f"❌ No .env found in S3 for {repo_url}")
+            return
+
+        if is_legacy:
+            print(f"ℹ️ Matched legacy S3 key for {repo_url}.")
+
         encrypted_content = response["Body"].read()
 
         # Extract salt from S3 metadata
@@ -75,16 +80,10 @@ def delete_env():
         s3.delete_object(Bucket=bucket, Key=key)
         print(f"✅ Deleted .env for {repo_url}")
 
-    except s3.exceptions.NoSuchKey:
-        print(f"❌ No .env found in S3 for {repo_url}")
-    except s3.exceptions.ClientError as e:
-        if e.response["Error"]["Code"] == "404":
+    except ClientError as e:
+        if e.response.get("Error", {}).get("Code") in ("NoSuchKey", "404"):
             print(f"❌ No .env found in S3 for {repo_url}")
         else:
             print(f"❌ Error: {e}")
     except Exception as e:
         print(f"❌ Error deleting .env: {e}")
-
-
-if __name__ == "__main__":
-    delete_env()

@@ -1,19 +1,42 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "secrets-manager"
+name = "envstash"
 version = "1.0.0"
-description = "A secure, zero-knowledge CLI to encrypt and sync env files with S3"
+description = "A secure, zero-knowledge CLI to encrypt and sync .env files with S3"
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Gourab Mondal" },
+]
+keywords = ["env", "dotenv", "secrets", "encryption", "s3", "cli", "fernet", "zero-knowledge"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security :: Cryptography",
+    "Topic :: Utilities",
+]
 dependencies = [
     "boto3>=1.43.0",
     "cryptography>=48.0.1",
     "python-dotenv>=1.2.2",
 ]
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[project.urls]
+Homepage = "https://github.com/assignment-sets/secretMan"
+Repository = "https://github.com/assignment-sets/secretMan"
+Issues = "https://github.com/assignment-sets/secretMan/issues"
 
 [project.scripts]
-suenv = "secrets_manager.cli.upload:upload_env"
-sfenv = "secrets_manager.cli.fetch:fetch_env"
-sdenv = "secrets_manager.cli.delete:delete_env"
+envstash = "envstash.cli.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
