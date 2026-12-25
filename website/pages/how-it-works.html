@@ -6,7 +6,7 @@
   <li><code>git@github.com:team/app.git</code></li>
   <li><code>https://github.com/team/app.git</code></li>
 </ul>
-<p>Branches and local filenames share that key. Use <a href="/secretMan/cli/#repo">a repository override</a> if your clone uses a different hostname.</p>
+<p>Branches and local filenames share that key. Use <a href="/envstash/cli/#repo">a repository override</a> if your clone uses a different hostname.</p>
 
 <h2 id="upload">Encrypt before upload</h2>
 <p>On upload, EnvStash checks for an existing object and asks before replacing it. Your machine derives an encryption key from the master password and a fresh random salt, then encrypts the file with Fernet.</p>
@@ -16,4 +16,4 @@
 <p>With access to the same bucket, fetch the object from another clone. EnvStash uses the stored salt and the password you enter to derive the key again. After successful decryption it writes the plaintext file locally.</p>
 
 <h2 id="sharing">Share with a teammate</h2>
-<p>Give your teammate access to the bucket and share the master password through a separate private channel. After an update, they can run <a href="/secretMan/cli/#fetch"><code>envstash fetch</code></a> to get the new copy.</p>
+<p>Give your teammate access to the bucket and share the master password through a separate private channel. After an update, they can run <a href="/envstash/cli/#fetch"><code>envstash fetch</code></a> to get the new copy.</p>

@@ -8,11 +8,11 @@
 <pre><code>envstash upload</code></pre>
 <p>Encrypt <code>.env</code> locally and upload it to S3. Use <code>--file</code> to choose a different source file.</p>
 <pre><code>envstash upload --file .env.staging</code></pre>
-<p>The repository determines the S3 key. Changing the filename still targets the same object. EnvStash asks before overwriting it unless you pass <code>--yes</code>.</p>
+<p>The repository determines the S3 key. Changing the filename still targets the same object. EnvStash asks before overwriting it unless you pass <code>--yes</code>. If a legacy <code>owner/repo</code> entry exists, <code>upload</code> warns before writing a new host-scoped key alongside it.</p>
 
 <h2 id="fetch">Fetch</h2>
 <pre><code>envstash fetch</code></pre>
-<p>Decrypt the remote file into <code>.env</code>. Choose another destination with <code>--output</code> or pass <code>--force</code> to skip overwrite confirmation.</p>
+<p>Decrypt the remote file into <code>.env</code>. Choose another destination with <code>--output</code> or pass <code>--force</code> to skip overwrite confirmation. If no host-scoped key is found, <code>fetch</code> automatically falls back to a legacy <code>owner/repo</code> key.</p>
 <pre><code>envstash fetch --output .env.review</code></pre>
 
 <h2 id="repo">Specify a repository</h2>
@@ -21,7 +21,7 @@
 
 <h2 id="delete">Delete from S3</h2>
 <pre><code>envstash delete</code></pre>
-<p>Confirm deletion and enter your master password. EnvStash verifies it locally before requesting deletion. <code>--yes</code> skips only the confirmation. Your local file stays in place.</p>
+<p>Confirm deletion and enter your master password. EnvStash verifies it locally before requesting deletion. <code>--yes</code> skips only the confirmation. Your local file stays in place. If no host-scoped key is found, <code>delete</code> automatically falls back to a legacy <code>owner/repo</code> key.</p>
 
 <h2 id="uninstall">Remove local settings</h2>
 <pre><code>envstash uninstall</code></pre>

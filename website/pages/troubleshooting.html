@@ -7,16 +7,16 @@
 <h2 id="origin">No Git remote found</h2>
 <p>Run this inside your clone to check the configured origin. Keep the output private if the URL contains credentials.</p>
 <pre><code>git config --get remote.origin.url</code></pre>
-<p>If the result is empty, switch to the right clone or pass <a href="/secretMan/cli/#repo"><code>--repo</code></a> with the original repository URL.</p>
+<p>If the result is empty, switch to the right clone or pass <a href="/envstash/cli/#repo"><code>--repo</code></a> with the original repository URL.</p>
 
 <h2 id="missing">File not found</h2>
 <p>For uploads, check that <code>.env</code> exists in the current directory or specify <code>--file</code>. For fetches, compare the bucket, Git hostname and repository path with the machine that uploaded the file.</p>
 
 <h2 id="access">S3 access denied</h2>
-<p>Check the <a href="/secretMan/configuration/#priority">active settings</a>, including shell overrides. Confirm that your AWS identity can perform the requested operation. Upload also checks whether an object already exists.</p>
+<p>Check the <a href="/envstash/configuration/#priority">active settings</a>, including shell overrides. Confirm that your AWS identity can perform the requested operation. Upload also checks whether an object already exists.</p>
 
 <h2 id="decryption">Decryption failed</h2>
-<p>Confirm the password with the person who last uploaded the file. If EnvStash reports missing salt metadata, check the <a href="/secretMan/configuration/#legacy">legacy salt setting</a>. Preserve any working local copy while investigating.</p>
+<p>Confirm the password with the person who last uploaded the file. If EnvStash reports missing salt metadata, check the <a href="/envstash/configuration/#legacy">legacy salt setting</a>. Preserve any working local copy while investigating.</p>
 
 <h2 id="overwrite">Keep a local copy</h2>
 <p>Decline the overwrite prompt and fetch to a separate file for comparison.</p>
