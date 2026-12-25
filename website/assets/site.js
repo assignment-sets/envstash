@@ -111,10 +111,8 @@ document
   .querySelectorAll(".pageindex a")
   .forEach((a) => (a.onclick = () => ($(".pageindex").open = false)));
 document.querySelectorAll(".picker code, .example p").forEach((node) => {
-  new MutationObserver(() =>
-    node.getAnimations().forEach((animation) => {
-      animation.currentTime = 0;
-      animation.play();
-    }),
-  ).observe(node, { childList: true });
+  new MutationObserver(() => {
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      node.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 220 });
+  }).observe(node, { childList: true });
 });

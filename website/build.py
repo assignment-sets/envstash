@@ -162,7 +162,7 @@ def render(key, title):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{BASE}assets/mark.svg"><link rel="apple-touch-icon" href="{BASE}assets/touch.png">
 <link rel="preload" href="{BASE}assets/sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{BASE}assets/site.css"><script defer src="{BASE}assets/site.js"></script>
+<link rel="stylesheet" href="{BASE}assets/site.css?v=2"><script defer src="{BASE}assets/site.js?v=2"></script>
 <noscript><style>button,.choices{{display:none!important}}#index[hidden]{{display:block;position:static}}header{{position:static}}</style></noscript>
 </head><body>{head}<div class="wrap layout"><aside class="rail">{side}</aside>
 <main id="main" class="{"home" if home else "reading"}">{mobile}{body}</main></div>{foot}</body></html>'''

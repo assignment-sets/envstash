@@ -701,16 +701,17 @@ article h3 {
   #index[hidden] {
     opacity: 0;
   }
-  .example p,
-  .picker code {
-    animation: appear 0.22s ease;
+}
+@media (max-width: 1100px) {
+  .reading {
+    padding-top: 0;
+    row-gap: 0;
   }
-  @keyframes appear {
-    from {
-      opacity: 0.35;
-    }
-    to {
-      opacity: 1;
-    }
+  .reading:has(> h1) {
+    padding-top: var(--space);
+  }
+  .reading .pageindex {
+    grid-column: 1/-1;
+    margin-bottom: 40px;
   }
 }
