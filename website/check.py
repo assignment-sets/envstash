@@ -2,7 +2,7 @@
 
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
-from build import OUT, SITE, pages
+from build import OUT, SITE, groups, pages
 
 
 class Check(HTMLParser):
@@ -10,12 +10,19 @@ class Check(HTMLParser):
         super().__init__()
         self.ids = set()
         self.urls = []
+        self.controls = set()
+        self.shortcuts = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if "id" in attrs:
             assert attrs["id"] not in self.ids, attrs
             self.ids.add(attrs["id"])
+        if "aria-controls" in attrs:
+            target = attrs["aria-controls"]
+            self.controls.add(target)
+            if target.startswith("dock-"):
+                self.shortcuts.append((attrs["aria-label"], target))
         if tag == "a" and "href" in attrs:
             host = urlsplit(attrs["href"]).hostname or ""
             if host == "github.com" or host.endswith(".github.com"):
@@ -30,6 +37,8 @@ docs = {}
 for file in OUT.rglob("*.html"):
     doc = Check()
     doc.feed(file.read_text())
+    assert doc.controls <= doc.ids, (file, doc.controls - doc.ids)
+    assert doc.shortcuts == [(name, f"dock-{name.lower()}") for name in groups], file
     docs[file] = doc
 assert len(docs) == len(pages) + 1
 for file, doc in docs.items():

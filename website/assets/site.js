@@ -1,6 +1,10 @@
 const $ = (s) => document.querySelector(s);
 const mobileNav = matchMedia("(max-width: 800px)");
 const hoverCapable = matchMedia("(any-hover: hover)");
+const phoneNav = matchMedia("(max-width: 600px)");
+const dock = $(".dock");
+const dockButtons = [...dock.querySelectorAll("button")];
+dock.hidden = false;
 let activeMenu, closeTimer;
 
 function mouseHover(event) {
@@ -13,6 +17,7 @@ function closeMenu() {
   activeMenu.button.setAttribute("aria-expanded", "false");
   activeMenu.panel.inert = true;
   activeMenu.panel.hidden = true;
+  dock.style.removeProperty("--open-slot");
   activeMenu = null;
 }
 
@@ -20,6 +25,9 @@ function openMenu(button, panel, mode) {
   clearTimeout(closeTimer);
   if (activeMenu?.button !== button) closeMenu();
   activeMenu = { button, panel, mode };
+  if (dock.contains(button)) {
+    dock.style.setProperty("--open-slot", dockButtons.indexOf(button));
+  }
   button.setAttribute("aria-expanded", "true");
   panel.inert = false;
   panel.hidden = false;
@@ -47,11 +55,16 @@ document.querySelectorAll("nav button").forEach((button) => {
   }
   button.addEventListener("click", (event) => {
     if (group && mouseHover(event) && event.detail) return;
-    if (activeMenu?.button === button && activeMenu.mode !== "hover") closeMenu();
+    if (activeMenu?.button === button && activeMenu.mode !== "hover")
+      closeMenu();
     else openMenu(button, panel, event.detail ? "tap" : "keyboard");
   });
   button.addEventListener("keydown", (event) => {
-    if (event.key !== "ArrowDown") return;
+    if (
+      event.key !== "ArrowDown" &&
+      !(event.key === "ArrowUp" && dock.contains(button))
+    )
+      return;
     event.preventDefault();
     openMenu(button, panel, "keyboard");
   });
@@ -76,6 +89,7 @@ for (const event of ["click", "focusin"]) {
     else if (panel.contains(target)) clearTimeout(closeTimer);
   });
 }
+phoneNav.addEventListener("change", closeMenu);
 mobileNav.addEventListener("change", closeMenu);
 hoverCapable.addEventListener("change", closeMenu);
 

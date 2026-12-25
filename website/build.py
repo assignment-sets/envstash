@@ -101,6 +101,29 @@ def header(key):
     return head, foot
 
 
+def phone_nav(key):
+    buttons, panels = [], []
+    current = ""
+    slot = 0
+    for index, (name, items) in enumerate(groups.items()):
+        slug = name.lower()
+        icon = (ROOT / "assets" / f"{slug}.svg").read_text()
+        if key in items:
+            current, slot = name, index
+        active = ' aria-current="true"' if key in items else ""
+        buttons.append(
+            f'<button type="button" aria-label="{name}" aria-controls="dock-{slug}" '
+            f'aria-expanded="false"{active}>{icon}</button>'
+        )
+        panels.append(
+            f'<div class="dock-panel" id="dock-{slug}" hidden>'
+            f'<strong>{name}</strong>{links(items, key)}</div>'
+        )
+    return (ROOT / "dock.html").read_text().format(
+        current=current, slot=slot, buttons="".join(buttons), panels="".join(panels)
+    )
+
+
 def render(key, title):
     home = key == ""
     missing = key == "404"
@@ -150,16 +173,16 @@ def render(key, title):
         else ""
     )
     html = f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{escape(title)} · EnvStash</title><meta name="description" content="{escape(desc)}">{meta}
 <meta property="og:title" content="{escape(title)} · EnvStash"><meta property="og:description" content="{escape(desc)}">
 <meta property="og:image" content="{SITE}assets/social.png"><meta property="og:url" content="{url}"><meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{BASE}assets/mark.svg"><link rel="apple-touch-icon" href="{BASE}assets/touch.png">
 <link rel="preload" href="{BASE}assets/sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{BASE}assets/site.css?v=3"><script defer src="{BASE}assets/site.js?v=3"></script>{typing}
+<link rel="stylesheet" href="{BASE}assets/site.css?v=4"><script defer src="{BASE}assets/site.js?v=4"></script>{typing}
 <noscript><style>button,.choices,header nav{{display:none!important}}#index[hidden]{{display:block;position:static;opacity:1;pointer-events:auto;max-height:none;height:auto}}header{{position:static}}</style></noscript>
-</head><body>{head}<div class="wrap layout"><aside class="rail">{side}</aside>
+</head><body>{head}{phone_nav(key)}<div class="wrap layout"><aside class="rail">{side}</aside>
 <main id="main" class="{"home" if home else "reading"}">{mobile}{body}</main></div>{foot}</body></html>'''
     dest = OUT / "404.html" if missing else OUT / key / "index.html"
     dest.parent.mkdir(parents=True, exist_ok=True)

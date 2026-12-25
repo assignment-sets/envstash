@@ -82,6 +82,7 @@ header,
 header {
   position: sticky;
   top: 0;
+  padding-top: env(safe-area-inset-top, 0px);
 }
 .top,
 .brand,
@@ -146,7 +147,7 @@ nav {
 .dropdown a:focus-visible {
   background: color-mix(in srgb, var(--ink) 4%, var(--paper));
 }
-nav button:after {
+header nav button:after {
   content: "";
   display: inline-block;
   width: 6px;
@@ -157,7 +158,7 @@ nav button:after {
   margin-left: 11px;
   transition: transform 0.2s;
 }
-nav [aria-expanded="true"]:after {
+header nav [aria-expanded="true"]:after {
   transform: rotate(225deg);
 }
 .external {
@@ -170,7 +171,7 @@ nav [aria-expanded="true"]:after {
 #index {
   left: 0;
   width: 100%;
-  max-height: calc(100dvh - 69px);
+  max-height: calc(100dvh - 69px - env(safe-area-inset-top, 0px));
 }
 .columns {
   display: grid;
@@ -744,5 +745,136 @@ article h3 {
   .reading .pageindex {
     grid-column: 1/-1;
     margin-bottom: 40px;
+  }
+}
+
+/* Phone shortcuts share the header's disclosure behavior. */
+.dock {
+  display: none;
+}
+@media (max-width: 600px) {
+  :root {
+    --dock-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    --dock-clearance: calc(74px + var(--dock-bottom));
+    scroll-padding-bottom: var(--dock-clearance);
+  }
+  footer {
+    padding-bottom: var(--dock-clearance);
+  }
+  .dock:not([hidden]) {
+    position: fixed;
+    z-index: 4;
+    inset: auto 0 var(--dock-bottom);
+    margin-inline: auto;
+    width: min(340px, calc(100% - 40px));
+    height: 58px;
+    display: block;
+    font-size: 16px;
+  }
+  header:has(.menu[aria-expanded="true"]) + .dock:not([hidden]) {
+    display: none;
+  }
+  .dock-bar {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    height: 100%;
+    padding: 4px;
+    border: 1px solid rgb(25 37 31 / 14%);
+    border-radius: 99px;
+    background: rgb(231 231 222 / 94%);
+    backdrop-filter: blur(14px);
+    box-shadow:
+      0 4px 16px rgb(25 37 31 / 13%),
+      inset 0 1px 0 #ffffffa8;
+  }
+  .dock-bar::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 4px auto 4px 4px;
+    width: calc((100% - 8px) / 3);
+    transform: translateX(calc(100% * var(--open-slot, var(--slot))));
+    border-radius: inherit;
+    background: var(--paper);
+    box-shadow: 0 1px 4px rgb(25 37 31 / 17%);
+  }
+  .dock[data-current=""]:not(:has([aria-expanded="true"])) .dock-bar::before {
+    opacity: 0;
+  }
+  .dock-bar button {
+    display: grid;
+    place-items: center;
+    border-radius: 99px;
+    outline-offset: -2px;
+    color: var(--ink);
+    touch-action: manipulation;
+  }
+  .dock-bar:not(:has([aria-expanded="true"])) [aria-current],
+  .dock-bar button[aria-expanded="true"] {
+    color: var(--red);
+  }
+  .dock-bar svg {
+    width: 23px;
+    height: 23px;
+  }
+  .dock-bar button:active {
+    transform: scale(0.92);
+  }
+  .dock-panel {
+    position: absolute;
+    inset: auto 0 calc(100% + 10px);
+    max-height: calc(
+      100dvh - var(--dock-clearance) - 78px - env(safe-area-inset-top, 0px)
+    );
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px 20px;
+    border: 1px solid var(--line);
+    border-radius: 21px;
+    background: var(--paper);
+    box-shadow: 0 6px 24px rgb(25 37 31 / 14%);
+  }
+  .dock-panel strong {
+    display: block;
+    padding-block: 6px 10px;
+  }
+  .dock-panel a {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    border-top: 1px solid var(--line);
+    outline-offset: -2px;
+  }
+  .dock-panel[hidden] {
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
+  .dock-bar::before {
+    transition:
+      transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 160ms;
+  }
+  .dock-panel {
+    transition:
+      opacity 200ms,
+      transform 200ms ease-out,
+      display 200ms allow-discrete;
+  }
+  .dock-panel[hidden] {
+    transition-duration: 160ms;
+  }
+  .dock:has([aria-expanded="true"]) .dock-panel[hidden] {
+    transition: none;
+  }
+  @starting-style {
+    .dock-panel:not([hidden]) {
+      opacity: 0;
+      transform: translateY(8px);
+    }
   }
 }
