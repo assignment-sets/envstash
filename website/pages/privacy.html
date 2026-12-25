@@ -6,7 +6,7 @@
 
 <h2 id="cli">Using the CLI</h2>
 <p>Setup saves AWS credentials and bucket settings locally. On upload, the CLI sends the encrypted file and salt to your bucket under a key derived from the repository URL. On fetch, it decrypts the file locally.</p>
-<p>Removing your local configuration leaves uploaded files in S3. Running <code>envstash delete</code> requests removal of the remote object and leaves local files untouched. With <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjects.html">S3 versioning</a>, earlier copies can remain in the bucket.</p>
+<p>Removing your local configuration leaves uploaded files in S3. Running <code>envstash delete</code> requests removal of the remote object and leaves local files untouched. With <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjects.html" target="_blank" rel="noopener noreferrer">S3 versioning</a>, earlier copies can remain in the bucket.</p>
 
 <h2 id="external-sites">External sites</h2>
 <p>GitHub and PyPI apply their own privacy policies when you follow links to them. Anything you post to the project’s issue tracker is public. See <a href="/envstash/contact/">how to ask for help</a> without sharing secrets.</p>

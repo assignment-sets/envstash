@@ -105,7 +105,7 @@ def header(key):
         f"<div><strong>{name}</strong>{links(items, key)}</div>"
         for name, items in groups.items()
     )
-    external = f'<div class="external"><a href="{REPO}" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="{PYPI}">PyPI ↗</a></div>'
+    external = f'<div class="external"><a href="{REPO}" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="{PYPI}" target="_blank" rel="noopener noreferrer">PyPI ↗</a></div>'
     buttons = "".join(
         f'<div class="dropdown"><button aria-expanded="false" aria-controls="nav-{name.lower()}">{name}</button>'
         f'<div class="panel" id="nav-{name.lower()}" hidden>{links(items, key)}</div></div>'

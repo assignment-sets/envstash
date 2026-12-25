@@ -26,8 +26,9 @@ class Check(HTMLParser):
             if target.startswith("dock-"):
                 self.shortcuts.append((attrs["aria-label"], target))
         if tag == "a" and "href" in attrs:
-            host = urlsplit(attrs["href"]).hostname or ""
-            if host == "github.com" or host.endswith(".github.com"):
+            url = urlsplit(attrs["href"])
+            host = url.hostname or ""
+            if url.scheme in ("http", "https") and host != urlsplit(SITE).hostname:
                 assert attrs.get("target") == "_blank", attrs
                 assert {"noopener", "noreferrer"} <= set(attrs.get("rel", "").split()), attrs
         for key in ("src", "href"):

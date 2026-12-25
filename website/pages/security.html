@@ -1,7 +1,7 @@
 <p class="lead">EnvStash encrypts your file on your machine. You control the S3 bucket, who can access it and who knows the master password.</p>
 
 <h2 id="encryption">Before upload</h2>
-<p>For each upload, EnvStash generates a fresh random salt. It combines that salt with your master password using PBKDF2-HMAC-SHA256 to derive a key, then encrypts the file with <a href="https://cryptography.io/en/latest/fernet/">Fernet</a>.</p>
+<p>For each upload, EnvStash generates a fresh random salt. It combines that salt with your master password using PBKDF2-HMAC-SHA256 to derive a key, then encrypts the file with <a href="https://cryptography.io/en/latest/fernet/" target="_blank" rel="noopener noreferrer">Fernet</a>.</p>
 <p>S3 receives the encrypted file and the salt as metadata. The CLI uses the repository’s Git remote to calculate the object key. Your master password stays on your machine.</p>
 
 <h2 id="access">Access and recovery</h2>
