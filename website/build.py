@@ -87,28 +87,17 @@ def header(key):
         f"<div><strong>{name}</strong>{links(items, key)}</div>"
         for name, items in groups.items()
     )
-    expanded = columns
-    for name, note in zip(
-        groups,
-        [
-            "Understand the workflow",
-            "Set up and use the CLI",
-            "Meet the project and get help",
-        ],
-    ):
-        expanded = expanded.replace(
-            f"{name}</strong>", f"{name}</strong><small>{note}</small>"
-        )
-    external = f'<div class="external"><a href="{REPO}">GitHub ↗</a><a href="{PYPI}">PyPI ↗</a></div>'
+    external = f'<div class="external"><a href="{REPO}" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="{PYPI}">PyPI ↗</a></div>'
     buttons = "".join(
-        f'<button aria-expanded="false" aria-controls="index">{name}</button>'
-        for name in groups
+        f'<div class="dropdown"><button aria-expanded="false" aria-controls="nav-{name.lower()}">{name}</button>'
+        f'<div class="panel" id="nav-{name.lower()}" hidden>{links(items, key)}</div></div>'
+        for name, items in groups.items()
     )
     head = f"""<a href="#main" class="skip">Skip to content</a><header><div class="wrap top">{brand()}
     <nav aria-label="Main">{buttons}<button class="menu" aria-controls="index" aria-expanded="false">Menu</button></nav>{external}</div>
-    <div id="index" hidden><div class="wrap columns">{expanded}{external}</div></div></header>"""
+    <div id="index" class="panel" hidden><div class="wrap columns">{columns}{external}</div></div></header>"""
     foot = f"""<footer><div class="wrap columns"><div>{brand()}<p>Encrypted .env files<br>in your own S3 bucket.</p>{external}</div>{columns}</div>
-    <div class="wrap credit"><a href="https://github.com/assignment-sets">© 2026 Gourab Mondal ↗</a><a href="#main">Back to top ↑</a></div></footer>"""
+    <div class="wrap credit"><a href="https://github.com/assignment-sets" target="_blank" rel="noopener noreferrer">© 2026 Gourab Mondal ↗</a><a href="#main">Back to top ↑</a></div></footer>"""
     return head, foot
 
 
@@ -154,6 +143,12 @@ def render(key, title):
         if side
         else ""
     )
+    typing = (
+        f'<link rel="stylesheet" href="{BASE}assets/typing.css">'
+        f'<script defer src="{BASE}assets/typing.js"></script>'
+        if home
+        else ""
+    )
     html = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)} · EnvStash</title><meta name="description" content="{escape(desc)}">{meta}
@@ -162,8 +157,8 @@ def render(key, title):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{BASE}assets/mark.svg"><link rel="apple-touch-icon" href="{BASE}assets/touch.png">
 <link rel="preload" href="{BASE}assets/sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{BASE}assets/site.css?v=2"><script defer src="{BASE}assets/site.js?v=2"></script>
-<noscript><style>button,.choices{{display:none!important}}#index[hidden]{{display:block;position:static}}header{{position:static}}</style></noscript>
+<link rel="stylesheet" href="{BASE}assets/site.css?v=3"><script defer src="{BASE}assets/site.js?v=3"></script>{typing}
+<noscript><style>button,.choices,header nav{{display:none!important}}#index[hidden]{{display:block;position:static;opacity:1;pointer-events:auto;max-height:none;height:auto}}header{{position:static}}</style></noscript>
 </head><body>{head}<div class="wrap layout"><aside class="rail">{side}</aside>
 <main id="main" class="{"home" if home else "reading"}">{mobile}{body}</main></div>{foot}</body></html>'''
     dest = OUT / "404.html" if missing else OUT / key / "index.html"

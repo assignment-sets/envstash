@@ -1,51 +1,84 @@
 const $ = (s) => document.querySelector(s);
-const menu = $("#index"),
-  triggers = [...document.querySelectorAll("nav button")];
-let opener;
-function closeMenu() {
-  if (!opener) return;
-  opener.setAttribute("aria-expanded", "false");
-  menu.hidden = true;
-  opener = null;
+const mobileNav = matchMedia("(max-width: 800px)");
+const hoverCapable = matchMedia("(any-hover: hover)");
+let activeMenu, closeTimer;
+
+function mouseHover(event) {
+  return hoverCapable.matches && event.pointerType === "mouse";
 }
-triggers.forEach(
-  (button, i) =>
-    (button.onclick = () => {
-      const wasOpen = opener === button;
-      closeMenu();
-      if (wasOpen) return;
-      opener = button;
-      button.setAttribute("aria-expanded", "true");
-      menu.hidden = false;
-      const columns = menu.querySelectorAll("strong");
-      columns.forEach((c, j) => (c.style.color = i === j ? "var(--red)" : ""));
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-        menu.animate(
-          [
-            { opacity: 0, transform: "translateY(-8px)" },
-            { opacity: 1, transform: "none" },
-          ],
-          { duration: 200 },
-        );
-      (columns[i] || columns[0]).parentElement
-        .querySelector("a")
-        .focus({ preventScroll: true });
-    }),
-);
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && opener) {
-    opener.focus();
+
+function closeMenu() {
+  clearTimeout(closeTimer);
+  if (!activeMenu) return;
+  activeMenu.button.setAttribute("aria-expanded", "false");
+  activeMenu.panel.inert = true;
+  activeMenu.panel.hidden = true;
+  activeMenu = null;
+}
+
+function openMenu(button, panel, mode) {
+  clearTimeout(closeTimer);
+  if (activeMenu?.button !== button) closeMenu();
+  activeMenu = { button, panel, mode };
+  button.setAttribute("aria-expanded", "true");
+  panel.inert = false;
+  panel.hidden = false;
+  if (mode === "keyboard") panel.querySelector("a").focus();
+}
+
+document.querySelectorAll("nav button").forEach((button) => {
+  const panel = document.getElementById(button.getAttribute("aria-controls"));
+  const group = button.closest(".dropdown");
+  if (group) {
+    group.addEventListener("pointerenter", (event) => {
+      if (!mouseHover(event)) return;
+      if (activeMenu?.panel.contains(document.activeElement)) return;
+      openMenu(button, panel, "hover");
+    });
+    group.addEventListener("pointerleave", (event) => {
+      if (
+        mouseHover(event) &&
+        activeMenu?.button === button &&
+        activeMenu.mode === "hover" &&
+        !panel.contains(document.activeElement)
+      )
+        closeTimer = setTimeout(closeMenu, 120);
+    });
+  }
+  button.addEventListener("click", (event) => {
+    if (group && mouseHover(event) && event.detail) return;
+    if (activeMenu?.button === button && activeMenu.mode !== "hover") closeMenu();
+    else openMenu(button, panel, event.detail ? "tap" : "keyboard");
+  });
+  button.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowDown") return;
+    event.preventDefault();
+    openMenu(button, panel, "keyboard");
+  });
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && activeMenu) {
+    const { button, panel } = activeMenu;
+    if (panel.contains(document.activeElement)) button.focus();
     closeMenu();
   }
 });
-for (const event of ["click", "focusin"])
-  document.addEventListener(event, (e) => {
+for (const event of ["click", "focusin"]) {
+  document.addEventListener(event, ({ target }) => {
+    if (!activeMenu) return;
+    const { button, panel } = activeMenu;
     if (
-      !e.target.closest("header") ||
-      (event === "click" && e.target.closest("a"))
+      (!button.contains(target) && !panel.contains(target)) ||
+      (event === "click" && target.closest("a"))
     )
       closeMenu();
+    else if (panel.contains(target)) clearTimeout(closeTimer);
   });
+}
+mobileNav.addEventListener("change", closeMenu);
+hoverCapable.addEventListener("change", closeMenu);
+
 document.querySelectorAll(".copy").forEach(
   (button) =>
     (button.onclick = async () => {

@@ -1,4 +1,4 @@
-"""Validate internal pages, anchors and asset references before release."""
+"""Validate internal links, GitHub link behavior and assets before release."""
 
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
@@ -16,6 +16,11 @@ class Check(HTMLParser):
         if "id" in attrs:
             assert attrs["id"] not in self.ids, attrs
             self.ids.add(attrs["id"])
+        if tag == "a" and "href" in attrs:
+            host = urlsplit(attrs["href"]).hostname or ""
+            if host == "github.com" or host.endswith(".github.com"):
+                assert attrs.get("target") == "_blank", attrs
+                assert {"noopener", "noreferrer"} <= set(attrs.get("rel", "").split()), attrs
         for key in ("src", "href"):
             if key in attrs:
                 self.urls.append(attrs[key])

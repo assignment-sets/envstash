@@ -74,7 +74,7 @@ button {
   top: 0;
 }
 header,
-#index {
+.panel {
   background: var(--paper);
   border-bottom: 1px solid var(--line);
   z-index: 5;
@@ -112,6 +112,39 @@ figcaption {
 }
 nav {
   gap: 3vw;
+  height: 100%;
+}
+.dropdown {
+  display: flex;
+  height: 100%;
+  position: relative;
+}
+.panel {
+  position: absolute;
+  top: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.panel[hidden] {
+  pointer-events: none;
+  opacity: 0;
+}
+.dropdown .panel {
+  left: -22px;
+  min-width: 216px;
+  max-height: calc(100dvh - 85px);
+  border: 1px solid var(--line);
+  padding: 12px 0;
+  font-weight: 450;
+}
+.dropdown a {
+  display: block;
+  padding: 8px 22px;
+  outline-offset: -4px;
+}
+.dropdown a:hover,
+.dropdown a:focus-visible {
+  background: color-mix(in srgb, var(--ink) 4%, var(--paper));
 }
 nav button:after {
   content: "";
@@ -135,11 +168,9 @@ nav [aria-expanded="true"]:after {
   display: none;
 }
 #index {
-  position: absolute;
-  top: 100%;
+  left: 0;
   width: 100%;
   max-height: calc(100dvh - 69px);
-  overflow: auto;
 }
 .columns {
   display: grid;
@@ -508,7 +539,7 @@ article h3 {
   .menu {
     display: block;
   }
-  nav button:not(.menu),
+  .dropdown,
   .top .external,
   .toc {
     display: none;
@@ -667,10 +698,6 @@ article h3 {
   display: block;
   margin-top: 12px;
 }
-#index small {
-  display: block;
-  margin: -10px 0 18px;
-}
 .columns a:not(.brand):hover,
 .external a:hover {
   transform: translateX(3px);
@@ -678,9 +705,6 @@ article h3 {
 @media (max-width: 800px) {
   .step span svg {
     width: 24px;
-  }
-  #index small {
-    display: none;
   }
 }
 @media (min-width: 801px) {
@@ -693,13 +717,20 @@ article h3 {
   transition: opacity 0.18s;
 }
 @media (prefers-reduced-motion: no-preference) {
-  #index {
+  .panel {
     transition:
       opacity 0.18s,
+      transform 0.18s ease-out,
       display 0.18s allow-discrete;
   }
-  #index[hidden] {
-    opacity: 0;
+  @starting-style {
+    .panel:not([hidden]) {
+      transform: translateY(-5px);
+      opacity: 0;
+    }
+  }
+  nav:has([aria-expanded="true"]) .panel[hidden] {
+    transition: none;
   }
 }
 @media (max-width: 1100px) {

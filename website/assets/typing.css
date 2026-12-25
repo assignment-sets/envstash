@@ -1,0 +1,74 @@
+.intro h1 em {
+  position: relative;
+  display: inline-block;
+}
+
+/* Keep the literal word in flow and in the accessibility tree. */
+.typing-prefix {
+  display: none;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .intro h1 em:has(.typing-prefix:not([hidden])) {
+    color: transparent;
+  }
+
+  .typing-prefix:not([hidden]) {
+    display: block;
+    position: absolute;
+    inset: 0 auto auto 0;
+    color: var(--red);
+  }
+
+  .typing-prefix::before {
+    content: attr(data-text);
+  }
+
+  .typing-prefix::after {
+    content: "";
+    position: absolute;
+    top: 0.24em;
+    left: calc(100% + 0.055em);
+    width: max(2px, 0.045em);
+    height: 0.66em;
+    background: currentColor;
+  }
+
+  .typing-prefix[data-text=".env"]::after {
+    animation: caret-pulse 1s ease-in-out infinite;
+  }
+}
+
+@keyframes caret-pulse {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+.typing-toggle {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-right: -8px;
+}
+
+.typing-toggle::before {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 13px;
+  margin: auto;
+  border-inline: 3px solid;
+}
+
+.typing-toggle.resume::before {
+  width: 0;
+  height: 0;
+  border: 7px solid transparent;
+  border-right: 0;
+  border-left: 11px solid;
+}
+
+figcaption:has(.typing-toggle) code {
+  margin-left: auto;
+}
