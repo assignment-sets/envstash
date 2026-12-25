@@ -1,10 +1,10 @@
 # 🔐 EnvStash
 
-[Website](https://assignment-sets.github.io/secretMan/) · [Installation guide](https://assignment-sets.github.io/secretMan/installation/) · [PyPI](https://pypi.org/project/envstash/)
+[Website](https://assignment-sets.github.io/envstash/) · [Installation guide](https://assignment-sets.github.io/envstash/installation/) · [PyPI](https://pypi.org/project/envstash/)
 
 A secure, zero-knowledge CLI tool to encrypt and synchronize repository-specific environment (`.env`) files to an AWS S3 bucket.
 
-EnvStash performs all cryptographic operations **locally** on your machine. S3 is used purely as a secure storage engine for the encrypted ciphertext. No passwords or plaintext secrets ever leave your computer.
+EnvStash performs all cryptographic operations **locally** on your machine. Passwords and plaintext `.env` contents never leave your computer, while S3 stores encrypted ciphertext, a random salt, and a SHA-1 key derived from the normalized repository URL.
 
 ---
 
@@ -86,8 +86,8 @@ Pass `-y` or `--yes` to skip the confirmation prompt.
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/assignment-sets/secretMan.git
-   cd secretMan
+   git clone https://github.com/assignment-sets/envstash.git
+   cd envstash
    ```
 
 2. Create your local S3 configuration file:
@@ -109,6 +109,6 @@ Pass `-y` or `--yes` to skip the confirmation prompt.
 
 ## 📂 Deep-Dive Documentation
 
-- **[Architecture & System Overview](https://github.com/assignment-sets/secretMan/blob/master/AGENT.md)**: Conceptual guide covering folder structures, scope, and configuration resolution hierarchy.
-- **[CLI Reference Guide](https://github.com/assignment-sets/secretMan/blob/master/docs/cli-guide.md)**: Full manual for `envstash init`, `upload`, `fetch`, `delete`, `uninstall`, safety flags, and overwrite protection.
-- **[Authentication & Encryption Deep-Dive](https://github.com/assignment-sets/secretMan/blob/master/docs/auth-and-encryption.md)**: Key derivation (PBKDF2), symmetric encryption (Fernet), and Mermaid sequence diagrams.
+- **[Architecture & System Overview](https://github.com/assignment-sets/envstash/blob/master/AGENT.md)**: Conceptual guide covering folder structures, scope, and configuration resolution hierarchy.
+- **[CLI Reference Guide](https://github.com/assignment-sets/envstash/blob/master/docs/cli-guide.md)**: Full manual for `envstash init`, `upload`, `fetch`, `delete`, `uninstall`, safety flags, and overwrite protection.
+- **[Authentication & Encryption Deep-Dive](https://github.com/assignment-sets/envstash/blob/master/docs/auth-and-encryption.md)**: Key derivation (PBKDF2), symmetric encryption (Fernet), and Mermaid sequence diagrams.

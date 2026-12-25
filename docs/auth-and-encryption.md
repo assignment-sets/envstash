@@ -12,7 +12,7 @@ This document details how EnvStash secures environment variables, performs crypt
 - **Symmetric Encryption**: Fernet (AES-128 in CBC mode with HMAC-SHA256 integrity check).
 - **Key Derivation**: PBKDF2HMAC (SHA-256, 480,000 iterations).
 - **Dynamic Salt Management**: Every upload generates a new, cryptographically random 16-byte salt (`os.urandom(16)`), stored base64-encoded in S3 metadata.
-- **Zero-Knowledge Storage**: No passwords or password hashes (even salted/slow hashes) are stored on S3.
+- **Zero-Knowledge Storage**: No passwords, password hashes (even salted/slow hashes), or plaintext secrets are stored on S3. Object keys are unsalted `SHA-1(host/full/path)` hashes, so known repository URLs can be checked by anyone with bucket list access.
 - **Deletion Verification**: Correctness of the password is verified prior to deletion by performing a local test decryption on the S3 payload.
 
 ---

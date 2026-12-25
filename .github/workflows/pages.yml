@@ -21,7 +21,7 @@ jobs:
           python3 website/check.py
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: build/site/secretMan
+          path: build/site/envstash
   deploy:
     needs: build
     runs-on: ubuntu-latest

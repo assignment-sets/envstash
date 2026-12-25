@@ -31,9 +31,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/assignment-sets/secretMan"
-Repository = "https://github.com/assignment-sets/secretMan"
-Issues = "https://github.com/assignment-sets/secretMan/issues"
+Homepage = "https://github.com/assignment-sets/envstash"
+Repository = "https://github.com/assignment-sets/envstash"
+Issues = "https://github.com/assignment-sets/envstash/issues"
 
 [project.scripts]
 envstash = "envstash.cli.main:main"

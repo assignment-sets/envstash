@@ -12,7 +12,7 @@ The project solves the problem of sharing sensitive `.env` files across distribu
 
 ### Key Architectural Choices:
 
-1.  **Zero-Knowledge Remote Storage**: No master passwords, password hashes, or plaintext secrets ever leave the local machine. S3 stores only encrypted ciphertext.
+1.  **Zero-Knowledge Remote Storage**: No master passwords, password hashes, or plaintext `.env` contents ever leave the local machine. S3 stores encrypted ciphertext and a random salt under an unsalted `SHA-1(host/full/path)` object key (so someone with bucket list access can probe whether a known repo URL exists in the bucket).
 2.  **Symmetric Cryptography**: Files are encrypted locally using Fernet (AES-128 in CBC mode + HMAC-SHA256).
 3.  **Dynamic Key Derivation**: Keys are derived locally from user-supplied passwords and random 16-byte salts using PBKDF2 (SHA-256, 480,000 iterations).
 4.  **Generalized Repo Mapping**: S3 objects are keyed by the SHA-1 hash of the lowercased normalized Git repository path (`host/full/path`), enabling developers using different transport protocols (HTTPS, SSH, custom configs) to access the same shared secrets while avoiding cross-host and nested-group collisions (with legacy `owner/repo` fallback on `fetch`/`delete`).
@@ -45,7 +45,7 @@ graph TB
 ## 📂 Codebase Directory Structure
 
 ```text
-secretMan/
+envstash/
 ├── pyproject.toml              # Project dependencies & CLI entrypoint configuration
 ├── uv.lock                     # Lockfile for reproducible environment setup
 ├── AGENT.md                    # This onboarding guide
@@ -90,11 +90,11 @@ If you prefer to configure manually:
 
 1. Register the CLI globally: `uv tool install .` or `pipx install .`
 2. Create the configuration directory at `~/.envstash/`.
-3. Create a `.env` file inside it containing the following keys (or configure them as local project fallback `.env` keys):
-   - `AWS_ACCESS_KEY` & `AWS_SECRET_ACCESS_KEY`: Credentials for AWS S3 access.
-   - `AWS_DEFAULT_REGION`: S3 bucket region.
-   - `AWS_S3_BUCKET_NAME`: Target S3 bucket.
-   - `FERNET_SALT` _(Optional fallback)_: Used only to decrypt older files that lack embedded salt metadata.
+3. Create a `config.toml` file inside it (`~/.envstash/config.toml`) containing the following lowercase TOML keys (uppercase keys also work in shell environment variables or a local project `.env` fallback):
+   - `aws_access_key` & `aws_secret_access_key`: Credentials for AWS S3 access.
+   - `aws_default_region`: S3 bucket region.
+   - `aws_s3_bucket_name`: Target S3 bucket.
+   - `fernet_salt` _(Optional fallback)_: Used only to decrypt older files that lack embedded salt metadata.
 
 ### 🗑️ Teardown / Uninstallation
 
@@ -119,11 +119,11 @@ graph TD
 ```
 
 1.  **Active Shell Environment Variables (Priority 1 - Highest)**:
-    *   Standard shell-exported keys (like `AWS_ACCESS_KEY` or `AWS_S3_BUCKET_NAME`) take absolute precedence. This allows direct integration with global AWS profiles and variables set in your `~/.bashrc` / `~/.zshrc`.
+    *   EnvStash reads its own uppercase keys (`AWS_ACCESS_KEY`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `AWS_S3_BUCKET_NAME`, `FERNET_SALT`) from the shell environment (for example, exported in `~/.bashrc` / `~/.zshrc`), and these take absolute precedence. It does not read `~/.aws/credentials`, AWS profiles, SSO, or `AWS_ACCESS_KEY_ID`.
 2.  **Global Configuration File (Priority 2 - Medium)**:
     *   Stored in `~/.envstash/config.toml`. If shell variables are not present, keys are retrieved from here. This allows global CLI access without duplicating keys in project directories.
 3.  **Local Project File (Priority 3 - Lowest)**:
-    *   Stored in `.env` in the current working directory. Used as a fallback if the global config file is missing.
+    *   Stored in `.env` in the current working directory. Used as a **per-key** fallback when a key is not set in the shell environment or `~/.envstash/config.toml` (not only when the global config file is missing).
 
 ---
 
