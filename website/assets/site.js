@@ -2,6 +2,7 @@ const $ = (s) => document.querySelector(s);
 const mobileNav = matchMedia("(max-width: 800px)");
 const hoverCapable = matchMedia("(any-hover: hover)");
 const phoneNav = matchMedia("(max-width: 600px)");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const dock = $(".dock");
 const dockButtons = [...dock.querySelectorAll("button")];
 dock.hidden = false;
@@ -141,25 +142,124 @@ document.querySelectorAll(".choices").forEach((group) => {
       }),
   );
 });
-const targets = [...document.querySelectorAll('aside a[href^="#"]')];
+const targets = [...document.querySelectorAll('aside a[href^="#"]')]
+  .map((link) => ({ link, el: link.hash ? $(link.hash) : null }))
+  .filter((item) => item.el);
+let activeTarget = null;
+let scrollFrame = 0;
 function track() {
-  const current =
-    targets.filter((a) => $(a.hash).getBoundingClientRect().top < 160).pop() ||
-    targets[0];
-  targets.forEach((a) =>
-    a === current
-      ? a.setAttribute("aria-current", "location")
-      : a.removeAttribute("aria-current"),
+  scrollFrame = 0;
+  let current = targets[0];
+  for (const item of targets) {
+    if (item.el.getBoundingClientRect().top < 160) current = item;
+  }
+  if (current === activeTarget) return;
+  activeTarget?.link.removeAttribute("aria-current");
+  current.link.setAttribute("aria-current", "location");
+  activeTarget = current;
+}
+if (targets.length) {
+  track();
+  addEventListener(
+    "scroll",
+    () => {
+      if (!scrollFrame) scrollFrame = requestAnimationFrame(track);
+    },
+    { passive: true },
   );
 }
-track();
-addEventListener("scroll", track, { passive: true });
-document
-  .querySelectorAll(".pageindex a")
-  .forEach((a) => (a.onclick = () => ($(".pageindex").open = false)));
+const pageIndex = $(".pageindex");
+if (pageIndex) {
+  document
+    .querySelectorAll(".pageindex a")
+    .forEach((a) => (a.onclick = () => (pageIndex.open = false)));
+}
 document.querySelectorAll(".picker code, .example p").forEach((node) => {
   new MutationObserver(() => {
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    if (!reducedMotion.matches)
       node.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 220 });
   }).observe(node, { childList: true });
+});
+
+const progress = document.createElement("div");
+progress.className = "nav-progress";
+progress.setAttribute("aria-hidden", "true");
+document.body.prepend(progress);
+
+let progressValue = 0;
+let progressFrame = 0;
+let trickleTimer = 0;
+let resetTimer = 0;
+
+function resetProgress() {
+  cancelAnimationFrame(progressFrame);
+  clearTimeout(trickleTimer);
+  clearTimeout(resetTimer);
+  progressFrame = trickleTimer = resetTimer = 0;
+  progressValue = 0;
+  progress.classList.remove("is-active", "is-loading");
+  progress.style.transform = "scaleX(0)";
+}
+
+function scheduleTrickle() {
+  clearTimeout(trickleTimer);
+  trickleTimer = setTimeout(() => {
+    if (!progress.classList.contains("is-active")) return;
+    progressValue += (0.9 - progressValue) * 0.25;
+    progress.style.transform = `scaleX(${progressValue.toFixed(3)})`;
+    scheduleTrickle();
+  }, 450);
+}
+
+function startProgress() {
+  resetProgress();
+  progressValue = 0.08;
+  progress.style.transform = `scaleX(${progressValue})`;
+  progress.classList.add("is-active");
+  progressFrame = requestAnimationFrame(() => {
+    progressFrame = 0;
+    if (!progress.classList.contains("is-active")) return;
+    progressValue = 0.32;
+    progress.style.transform = `scaleX(${progressValue})`;
+    if (!reducedMotion.matches) progress.classList.add("is-loading");
+    scheduleTrickle();
+  });
+  resetTimer = setTimeout(resetProgress, 8000);
+}
+
+document.addEventListener("click", (event) => {
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  )
+    return;
+  const link = event.target.closest?.("a[href]");
+  if (!link || link.hasAttribute("download")) return;
+  const target = link.getAttribute("target");
+  if (target && target !== "_self") return;
+  const rawHref = link.getAttribute("href");
+  if (!rawHref || rawHref.startsWith("#")) return;
+  let url;
+  try {
+    url = new URL(link.href, location.href);
+  } catch {
+    return;
+  }
+  if (
+    url.origin !== location.origin ||
+    (url.protocol !== "http:" && url.protocol !== "https:") ||
+    (url.pathname === location.pathname && url.search === location.search)
+  )
+    return;
+  startProgress();
+});
+
+addEventListener("pageshow", resetProgress);
+addEventListener("pagehide", resetProgress);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") resetProgress();
 });
