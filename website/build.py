@@ -220,9 +220,16 @@ def render(key, title):
         side = links(sections, key, True)
         title = "Share your .env without committing it"
     elif missing:
-        body = f'<h1>{title}</h1><p>This page doesn’t exist.</p><a href="{BASE}">Return to EnvStash →</a>'
+        desc = "The link may be out of date. Check the URL or try one of these links."
+        body = f"""<div class="lost-copy">
+          <code>Error 404</code>
+          <h1>{title}<em>.</em></h1>
+          <p>{desc}</p>
+          <div class="actions"><a href="{BASE}">Back to home →</a>
+          <a href="{BASE}cli/">CLI reference →</a></div>
+        </div>
+        <img src="{BASE}assets/missing.svg" alt="" width="640" height="390">"""
         side = ""
-        desc = title
     else:
         fragment = (ROOT / "pages" / f"{key}.html").read_text()
         desc = unescape(re.sub("<[^>]+>", "", fragment.split("</p>")[0])).strip()
@@ -263,6 +270,8 @@ def render(key, title):
         if home
         else ""
     )
+    main_class = "lost" if missing else "home" if home else "reading"
+    rail = f'<aside class="rail">{side}</aside>' if side else ""
     html = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{full_title}</title><meta name="description" content="{safe_desc}"><meta name="theme-color" content="{THEME_COLOR}">{meta}
@@ -274,10 +283,10 @@ def render(key, title):
 {ld}
 <link rel="icon" href="{BASE}assets/mark.svg"><link rel="apple-touch-icon" href="{BASE}assets/touch.png">
 <link rel="preload" href="{BASE}assets/sans.woff2" as="font" type="font/woff2" crossorigin>{mono_preload}
-<link rel="stylesheet" href="{BASE}assets/site.css?v=5"><script defer src="{BASE}assets/site.js?v=5"></script>{typing}
+<link rel="stylesheet" href="{BASE}assets/site.css?v=6"><script defer src="{BASE}assets/site.js?v=5"></script>{typing}
 <noscript><style>button,.choices,header nav{{display:none!important}}#index[hidden]{{display:block;position:static;opacity:1;pointer-events:auto;max-height:none;height:auto}}header{{position:static}}</style></noscript>
-</head><body>{head}{phone_nav(key)}<div class="wrap layout"><aside class="rail">{side}</aside>
-<main id="main" class="{"home" if home else "reading"}">{mobile}{body}</main></div>{foot}</body></html>'''
+</head><body>{head}{phone_nav(key)}<div class="wrap layout">{rail}
+<main id="main" class="{main_class}">{mobile}{body}</main></div>{foot}</body></html>'''
     dest = OUT / "404.html" if missing else OUT / key / "index.html"
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(html)

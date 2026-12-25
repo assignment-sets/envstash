@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 390" fill="none" stroke="#19251f" stroke-linejoin="round">
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0 6 6 0" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1" fill="#19251f" stroke="none"/>
+    </pattern>
+    <g id="four" stroke-width="2.5">
+      <path fill="#19251f" d="M152 184H172V207L152 222Z"/>
+      <path fill="url(#hatch)" d="M0 153 103 15 123 0H172V207L152 222H109V184H0Z"/>
+      <path fill="#f8f7f2" fill-rule="evenodd" d="M0 153 103 15H152V145H181V184H152V222H109V184H0ZM54 145H109V71Z"/>
+      <path fill="#19251f" d="M54 145 109 71V98L74 145ZM152 168H181L201 169 181 184H172V207L152 222Z"/>
+      <path fill="url(#hatch)" d="M181 145 201 130V169L181 184Z"/>
+      <path fill="#f8f7f2" d="M152 145 172 130H201L181 145Z"/>
+      <path d="M103 15 123 0M152 15 172 0"/>
+    </g>
+    <g id="cross"><path d="M-8 0H8M0-8V8"/></g>
+  </defs>
+  <g opacity=".52">
+    <path stroke-dasharray="5 7" d="M4 84H635M5 291H635M48 50V356M592 32V337M320 8V366M14 348 470 6M288 387 630 130"/>
+    <use href="#cross" x="48" y="84"/><use href="#cross" x="592" y="84"/>
+    <use href="#cross" x="48" y="291"/><use href="#cross" x="592" y="291"/>
+    <use href="#cross" x="320" y="34"/><use href="#cross" x="320" y="355"/>
+  </g>
+  <ellipse cx="322" cy="316" rx="261" ry="22" fill="url(#dots)" stroke="none"/>
+  <use href="#four" x="21" y="69"/>
+  <use href="#four" x="410" y="69"/>
+  <g stroke-width="2.5">
+    <path fill="url(#hatch)" d="M355 230 374 215 456 308Q459 317 436 326Z"/>
+    <path fill="#19251f" d="M360 237 385 218 459 300Q465 313 433 329Z"/>
+    <path fill="#ac3e21" d="M352 242 374 224 447 308Q448 320 428 329Z"/>
+    <path stroke="#f8f7f2" d="M368 243 432 315M373 239 439 312" stroke-width="2"/>
+    <circle cx="320" cy="168" r="100" fill="#19251f"/>
+    <path fill="url(#hatch)" d="M242 106 263 89A100 100 0 0 1 390 239L374 252Z"/>
+    <circle cx="307" cy="179" r="100" fill="#ac3e21"/>
+    <circle cx="307" cy="179" r="89" stroke="#f8f7f2" stroke-width="1.5"/>
+    <circle cx="307" cy="179" r="77" fill="#19251f"/>
+    <circle cx="311" cy="175" r="72" fill="#f8f7f2"/>
+    <path d="M307 110V132M307 222V240M248 175H265M353 175H378" stroke-width="1.4"/>
+    <path d="M282 144H320L336 160V208H282Z" stroke="#ac3e21" stroke-dasharray="6 5"/>
+    <path d="M319 144V161H336" stroke="#ac3e21"/>
+    <path d="M256 153Q263 134 281 122M263 156Q268 142 278 136" stroke-linecap="round"/>
+  </g>
+</svg>
