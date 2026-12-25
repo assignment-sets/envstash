@@ -1,0 +1,26 @@
+<p class="lead">Point EnvStash at the S3 bucket your project uses. Each machine can use its own AWS credentials to access the same bucket.</p>
+
+<h2 id="setup">Set up this machine</h2>
+<pre><code>envstash init</code></pre>
+<p>Setup saves your AWS credentials and bucket settings as plain text in <code>~/.envstash/config.toml</code>. Keep this file private. Run setup again to replace it after confirmation.</p>
+<p>Your master password is separate. EnvStash asks for it when you transfer or delete a file.</p>
+
+<h2 id="settings">Choose your settings</h2>
+<p>For manual setup, use lowercase names in the TOML file. These examples are placeholders.</p>
+<pre><code>aws_access_key = "your-access-key-id"
+aws_secret_access_key = "your-secret-access-key"
+aws_default_region = "us-east-1"
+aws_s3_bucket_name = "your-existing-bucket"</code></pre>
+<p>Use the bucket’s region and its name alone, without an <code>s3://</code> prefix.</p>
+
+<h2 id="priority">Override a setting</h2>
+<p>EnvStash looks up each value separately. The first match wins.</p>
+<ul>
+  <li>Shell environment variables in uppercase.</li>
+  <li>The global TOML file in lowercase.</li>
+  <li>The current directory’s <code>.env</code> file in uppercase.</li>
+</ul>
+<p>For example, set <code>AWS_S3_BUCKET_NAME</code> in your shell to switch buckets. Keep AWS credentials separate from the project file you share.</p>
+
+<h2 id="legacy">Read older uploads</h2>
+<p>New uploads include a fresh salt in S3 metadata. For older files without this metadata, supply the original <code>FERNET_SALT</code> value in the shell or use <code>fernet_salt</code> in TOML.</p>

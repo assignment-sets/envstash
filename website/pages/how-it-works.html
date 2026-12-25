@@ -1,0 +1,19 @@
+<p class="lead">EnvStash uses your Git remote to find the right file and your master password to decrypt it. You choose when to upload or fetch a copy.</p>
+
+<h2 id="repository">One file per repository</h2>
+<p>EnvStash reads your Git <code>origin</code> and uses the lowercase host and repository path to derive an S3 object key. These two remotes point to the same object in your bucket.</p>
+<ul>
+  <li><code>git@github.com:team/app.git</code></li>
+  <li><code>https://github.com/team/app.git</code></li>
+</ul>
+<p>Branches and local filenames share that key. Use <a href="/secretMan/cli/#repo">a repository override</a> if your clone uses a different hostname.</p>
+
+<h2 id="upload">Encrypt before upload</h2>
+<p>On upload, EnvStash checks for an existing object and asks before replacing it. Your machine derives an encryption key from the master password and a fresh random salt, then encrypts the file with Fernet.</p>
+<p>S3 receives the encrypted file and the salt in object metadata. The master password stays on your machine.</p>
+
+<h2 id="fetch">Decrypt on another machine</h2>
+<p>With access to the same bucket, fetch the object from another clone. EnvStash uses the stored salt and the password you enter to derive the key again. After successful decryption it writes the plaintext file locally.</p>
+
+<h2 id="sharing">Share with a teammate</h2>
+<p>Give your teammate access to the bucket and share the master password through a separate private channel. After an update, they can run <a href="/secretMan/cli/#fetch"><code>envstash fetch</code></a> to get the new copy.</p>

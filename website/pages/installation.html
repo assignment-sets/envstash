@@ -1,0 +1,26 @@
+<p class="lead">Install EnvStash with Python 3.12 or newer. You’ll need an existing Amazon S3 bucket and AWS credentials for your first transfer.</p>
+
+<h2 id="install">Install the CLI</h2>
+<p>Choose your package manager. We recommend uv to keep the CLI separate from your project dependencies.</p>
+<install-picker></install-picker>
+<p>Check that your shell can find the command.</p>
+<pre><code>envstash --version</code></pre>
+
+<h2 id="setup">Connect your bucket</h2>
+<p>Run setup on each machine. Enter your AWS access key, secret key, region and bucket name in the terminal. For a new setup, press Enter at the optional salt prompt.</p>
+<pre><code>envstash init</code></pre>
+<p>See <a href="/secretMan/configuration/">Configuration</a> for local storage and shell overrides.</p>
+
+<h2 id="upload">Upload your first file</h2>
+<p>In a Git repository with an <code>origin</code> remote, open the directory containing your <code>.env</code>. Keep the file out of version control.</p>
+<pre><code>envstash upload</code></pre>
+<p>Choose a master password when prompted. You’ll need it to decrypt the file later.</p>
+
+<h2 id="fetch">Fetch from another clone</h2>
+<p>In a second clone of the same repository, use the same bucket and enter the master password when prompted.</p>
+<pre><code>envstash fetch</code></pre>
+<p>EnvStash writes the decrypted file to <code>.env</code> in your current directory. It asks before replacing an existing file.</p>
+
+<h2 id="uvx">Run without installing</h2>
+<p>With uv, you can prefix any EnvStash command with <code>uvx</code>. Setup still saves your configuration locally.</p>
+<pre><code>uvx envstash init</code></pre>

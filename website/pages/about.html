@@ -1,0 +1,9 @@
+<p class="lead">Cloning a repository gets you the code. EnvStash helps you get the <code>.env</code> file you left out of Git.</p>
+
+<h2 id="workflow">A fresh checkout</h2>
+<p>On your first machine, upload an encrypted copy of the file to your own S3 bucket. On the next machine, clone the repository, configure access to that bucket and run <code>envstash fetch</code> with the same master password.</p>
+<p>EnvStash uses the Git remote to find the right file. You decide when to upload changes and when to fetch them. Nothing runs in the background.</p>
+
+<h2 id="project">The project</h2>
+<p>Gourab Mondal created EnvStash as an open source Python command-line tool. The package and command are both named <code>envstash</code>. The repository still uses the original name, <code>secretMan</code>.</p>
+<p>Explore the <a href="/secretMan/cli/">CLI reference</a>, view the <a href="https://github.com/assignment-sets/secretMan">source on GitHub</a> or find <a href="https://pypi.org/project/envstash/">EnvStash on PyPI</a>.</p>

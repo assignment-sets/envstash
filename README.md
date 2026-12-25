@@ -1,5 +1,7 @@
 # 🔐 EnvStash
 
+[Website](https://assignment-sets.github.io/secretMan/) · [Installation guide](https://assignment-sets.github.io/secretMan/installation/) · [PyPI](https://pypi.org/project/envstash/)
+
 A secure, zero-knowledge CLI tool to encrypt and synchronize repository-specific environment (`.env`) files to an AWS S3 bucket.
 
 EnvStash performs all cryptographic operations **locally** on your machine. S3 is used purely as a secure storage engine for the encrypted ciphertext. No passwords or plaintext secrets ever leave your computer.

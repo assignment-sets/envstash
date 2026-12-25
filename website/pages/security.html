@@ -1,0 +1,16 @@
+<p class="lead">EnvStash encrypts your file on your machine. You control the S3 bucket, who can access it and who knows the master password.</p>
+
+<h2 id="encryption">Before upload</h2>
+<p>For each upload, EnvStash generates a fresh random salt. It combines that salt with your master password using PBKDF2-HMAC-SHA256 to derive a key, then encrypts the file with <a href="https://cryptography.io/en/latest/fernet/">Fernet</a>.</p>
+<p>S3 receives the encrypted file and the salt as metadata. The CLI uses the repository’s Git remote to calculate the object key. Your master password stays on your machine.</p>
+
+<h2 id="access">Access and recovery</h2>
+<p>To restore a file, you need read access to the object and the correct master password. EnvStash has no password reset. Store the password somewhere you can reach if you lose your machine.</p>
+<p>The CLI verifies the password locally before requesting deletion. Your AWS permissions govern direct access to S3, including the ability to delete objects outside EnvStash.</p>
+
+<h2 id="local-files">Local files</h2>
+<p>Fetched files contain plaintext. Keep them out of Git and protect <code>~/.envstash/config.toml</code>, which contains the AWS credentials you entered during setup.</p>
+<p>See the <a href="https://github.com/assignment-sets/secretMan/blob/master/docs/auth-and-encryption.md">encryption guide</a> for the full upload, fetch and delete flows.</p>
+
+<h2 id="reporting">Reporting a vulnerability</h2>
+<p>Private reporting is pending. Please keep vulnerability details, credentials and reproduction steps out of public issues until a private channel is available.</p>

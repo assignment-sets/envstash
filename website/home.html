@@ -1,0 +1,197 @@
+<section id="overview">
+  <div class="intro">
+    <h1>Share your <em>.env</em> without committing it.</h1>
+    <p>
+      EnvStash encrypts your environment files locally and stores them in your
+      own S3 bucket. Fetch them from another machine with a single command.
+    </p>
+    INSTALL
+    <div class="actions">
+      <a href="/secretMan/installation/">Get started →</a
+      ><a href="https://github.com/assignment-sets/secretMan"
+        >View on GitHub ↗</a
+      >
+    </div>
+  </div>
+  <figure role="group" aria-label="Local .env file and encrypted S3 transfer">
+    HERO_SVG
+    <figcaption>
+      TRANSFER<code aria-live="polite">envstash upload</code>
+    </figcaption>
+  </figure>
+</section>
+<section id="workflow">
+  <h2>How it works</h2>
+  <div class="step">
+    <span
+      >01<svg
+        aria-hidden="true"
+        width="36"
+        height="36"
+        viewBox="0 0 40 40"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path
+          d="M8 8v24m0-12Q32 22 32 8 M12 6a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M36 6a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M12 34a4 4 0 1 1-8 0 4 4 0 1 1 8 0"
+        /></svg
+    ></span>
+    <h3>Start with a Git remote.</h3>
+    <p>
+      EnvStash reads your repository’s origin to find its place in S3. SSH and
+      HTTPS clones of the same remote point to the same file.
+    </p>
+  </div>
+  <div class="step">
+    <span
+      >02<svg
+        aria-hidden="true"
+        width="36"
+        height="36"
+        viewBox="0 0 40 40"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M6 17h28v20H6zM12 17V11a8 8 0 0 1 16 0v6M20 24v6" /></svg
+    ></span>
+    <h3>Encrypt on your machine.</h3>
+    <p>
+      Enter your master password at the prompt. EnvStash derives a key locally
+      and encrypts your file before uploading it.
+    </p>
+  </div>
+  <div class="step">
+    <span
+      >03<svg
+        aria-hidden="true"
+        width="36"
+        height="36"
+        viewBox="0 0 40 40"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M20 2v25m-10-10 10 10 10-10M4 26v10h32V26" /></svg
+    ></span>
+    <h3>Fetch from another clone.</h3>
+    <p>
+      Configure access to the same bucket, then fetch with the same password.
+      EnvStash decrypts the file on your second machine.
+    </p>
+  </div>
+  <a href="/secretMan/how-it-works/">Explore the architecture →</a>
+</section>
+<section id="installation" class="split">
+  <div>
+    <h2>Installation</h2>
+    <p>
+      You’ll need Python 3.12+, Git and access to an AWS S3 bucket. Start with
+      uv or choose your preferred tool.
+    </p>
+    <a href="/secretMan/installation/">Full installation guide →</a>
+  </div>
+  <div>
+    <install-picker></install-picker>
+    <p>
+      Configure your bucket with <code>envstash init</code>. From the repository
+      containing your <code>.env</code>, run <code>envstash upload</code>. In a
+      second configured clone, run <code>envstash fetch</code>.
+    </p>
+    <small>Using uvx? Prefix each command with <code>uvx</code>.</small>
+  </div>
+</section>
+<section id="commands">
+  <h2>Inside the CLI</h2>
+  <div class="split">
+    <div class="choices vertical" role="group" aria-label="Command">
+      <button aria-pressed="true">init</button
+      ><button aria-pressed="false">upload</button
+      ><button aria-pressed="false">fetch</button
+      ><button aria-pressed="false">delete</button
+      ><button aria-pressed="false">uninstall</button>
+    </div>
+    <div>
+      <div class="example" aria-live="polite">
+        <code>envstash init</code>
+        <p>
+          Set up your AWS credentials, region and bucket. EnvStash saves the
+          settings in your local configuration file.
+        </p>
+      </div>
+      <a href="/secretMan/cli/">All commands and flags →</a>
+    </div>
+  </div>
+</section>
+<section id="security" class="split">
+  <h2>What leaves<br />your machine?</h2>
+  <div>
+    <p>
+      Your bucket receives the encrypted file and a random salt. Your master
+      password stays local. You control who can access S3.
+    </p>
+    <a href="/secretMan/security/">Understand the security model →</a>
+  </div>
+</section>
+<section id="faq" class="split">
+  <h2>Common questions</h2>
+  <div>
+    <details>
+      <summary>Do I need my own AWS account?</summary>
+      <p>
+        You need credentials for an existing AWS S3 bucket. Your team can
+        provide access to a shared bucket.
+      </p>
+    </details>
+    <details>
+      <summary>Can I use multiple machines?</summary>
+      <p>
+        Yes. Configure each machine for the same bucket, use the same Git remote
+        and enter the same password when fetching.
+      </p>
+    </details>
+    <details>
+      <summary>What if I forget my password?</summary>
+      <p>
+        EnvStash has no password reset. If you still have the local file, upload
+        it again with a new password.
+      </p>
+    </details>
+    <details>
+      <summary>Does it work outside GitHub?</summary>
+      <p>
+        Yes. EnvStash reads the Git origin URL. You can also pass a repository
+        URL with <code>--repo</code>.
+      </p>
+    </details>
+    <details>
+      <summary>Can I upload a different file?</summary>
+      <p>
+        Use <code>envstash upload --file .env.staging</code>. This changes the
+        input file and uses the same storage key for that repository.
+      </p>
+    </details>
+    <details>
+      <summary>What if a file already exists?</summary>
+      <p>
+        By default, upload asks before replacing an S3 object and fetch asks
+        before overwriting your local file.
+      </p>
+    </details>
+    <details>
+      <summary>How do I remove EnvStash?</summary>
+      <p>
+        Run <code>envstash uninstall</code> to remove the configuration
+        directory and see the package removal command. S3 objects remain in your
+        bucket.
+      </p>
+    </details>
+  </div>
+</section>
+<section class="split">
+  <h2>Try EnvStash</h2>
+  <div>
+    INSTALL<a href="/secretMan/installation/">Set up your first repository →</a>
+  </div>
+</section>

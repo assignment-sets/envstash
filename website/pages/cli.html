@@ -1,0 +1,28 @@
+<p class="lead">Use <code>envstash</code> from your terminal. Run any command with <code>--help</code> to see its options.</p>
+
+<h2 id="init">Initialize</h2>
+<pre><code>envstash init</code></pre>
+<p>Save AWS settings in <code>~/.envstash/config.toml</code>. Use <code>--force</code> to replace an existing configuration without confirmation.</p>
+
+<h2 id="upload">Upload</h2>
+<pre><code>envstash upload</code></pre>
+<p>Encrypt <code>.env</code> locally and upload it to S3. Use <code>--file</code> to choose a different source file.</p>
+<pre><code>envstash upload --file .env.staging</code></pre>
+<p>The repository determines the S3 key. Changing the filename still targets the same object. EnvStash asks before overwriting it unless you pass <code>--yes</code>.</p>
+
+<h2 id="fetch">Fetch</h2>
+<pre><code>envstash fetch</code></pre>
+<p>Decrypt the remote file into <code>.env</code>. Choose another destination with <code>--output</code> or pass <code>--force</code> to skip overwrite confirmation.</p>
+<pre><code>envstash fetch --output .env.review</code></pre>
+
+<h2 id="repo">Specify a repository</h2>
+<p>Upload, fetch and delete use the Git <code>origin</code> URL by default. Pass <code>--repo</code> to select a repository explicitly, even outside a clone.</p>
+<pre><code>envstash fetch --repo https://github.com/example/app.git --output .env.review</code></pre>
+
+<h2 id="delete">Delete from S3</h2>
+<pre><code>envstash delete</code></pre>
+<p>Confirm deletion and enter your master password. EnvStash verifies it locally before requesting deletion. <code>--yes</code> skips only the confirmation. Your local file stays in place.</p>
+
+<h2 id="uninstall">Remove local settings</h2>
+<pre><code>envstash uninstall</code></pre>
+<p>Remove the entire <code>~/.envstash/</code> directory and print the command to uninstall the package. Use <code>--yes</code> to skip confirmation. S3 objects stay in your bucket.</p>
